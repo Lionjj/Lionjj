@@ -307,7 +307,11 @@ while True:
     res = subprocess.run(["swift", str(ROOT/"scripts/outline.swift")], input=json.dumps(keys), capture_output=True, text=True)
     if res.returncode: raise SystemExit(res.stderr)
     cache.update(zip(keys, map(tuple, json.loads(res.stdout))))
-for old in (ROOT/"assets").glob("*.svg"): old.unlink()
+# GitHub can show the previous page for a while after a push: keep the images of the last commits too
+log = subprocess.run(["git", "log", "-3", "--format=%H", "--", "README.md"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+recent = " ".join(subprocess.run(["git", "show", f"{c}:README.md"], cwd=ROOT, capture_output=True, text=True).stdout for c in log)
+for old in (ROOT/"assets").glob("*.svg"):
+    if f"assets/{old.name}" not in recent: old.unlink()
 # the name changes with the content, so browsers never show an old copy
 named = {n: f"{n}.{hashlib.sha256(s.encode()).hexdigest()[:8]}.svg" for n, s in files.items()}
 for n, s in files.items(): (ROOT/"assets"/named[n]).write_text(s)
