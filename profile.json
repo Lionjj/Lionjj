@@ -79,9 +79,14 @@
         "Writing the software code in C++."
       ],
       [
+        "Testing",
+        "test",
+        "Checking that the software works as expected."
+      ],
+      [
         "Linux automation",
         "shell",
-        "Scripts and automation on Red Hat Linux."
+        "Scripts and automation on Red Hat Linux."
       ]
     ]
   ],

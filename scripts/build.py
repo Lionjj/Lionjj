@@ -28,7 +28,7 @@ def svg(w, h, label, body, css=""):
 
 def wrap(s, size, weight, room):
     space, lines, used = width("n n", size, weight) - width("nn", size, weight), [[]], 0
-    for word in s.split():
+    for word in s.split(" "):  # a non-breaking space keeps two words together
         w = width(word, size, weight)
         if lines[-1] and used + space + w > room: lines.append([]); used = 0
         used += w + (space if lines[-1] else 0); lines[-1].append(word)
@@ -169,8 +169,9 @@ def side(s, right):
     return s.replace(f'viewBox="0 0 {w} {h}" width="{w}" height="{h}"', f'viewBox="{-8 if right else 0} 0 {w+8} {h+12}" width="{w+8}" height="{h+12}"', 1)
 def work():
     """What the job is about: three stations in a row, each with a small animated picture."""
-    title, intro, steps = P["work"]; W, cw, gap, top = 900, 256, 36, 122; b, loop = [], 9
-    texts = [wrap(d, 23, "Medium", cw) for _, _, d in steps]; H = top + 160 + 48 + max(map(len, texts))*31 + 24
+    title, intro, steps = P["work"]; W, cw, gap, top = 900, 256, 32, 122; b, loop = [], 9
+    col_w = (W-60-gap*(len(steps)-1))/len(steps); z = col_w/cw; ph = 160*z  # pictures are drawn 256 wide, then scaled to the column
+    texts = [wrap(d, 20, "Medium", col_w) for _, _, d in steps]; H = round(top + ph + 48 + max(map(len, texts))*27 + 16)
     b += [R(1.5, 1.5, W-3, H-3, BG, f'rx="18" stroke="{LINE}" stroke-width="3"'), T(30, 56, title, 34, ORG, "Bold"), T(30, 94, intro, 23, SOFT)]
     late = lambda k: f'style="animation-delay:{k*.45:.2f}s"'
     def model():
@@ -188,12 +189,15 @@ def work():
         tick = lambda y, w, k: f'<g class="in" {late(k)}><path d="M18 {y}l6 6l11 -12" fill="none" stroke="{AQUA}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>' + R(48, y-4, w, 8, SOFT, 'rx="4"') + "</g>"
         return (R(0, 0, cw, 28, "#14213f") + "".join(f'<circle cx="{18+i*18}" cy="14" r="5" fill="{c}"/>' for i, c in enumerate((ORG, VIO, AQUA))) + T(18, 58, "$", 22, ORG, "Bold") + f'<g class="in" {late(1)}>' + T(38, 58, "./automate.sh", 21, TXT, "DemiBold") + "</g>"
                 + tick(80, 120, 3) + tick(102, 164, 4.5) + tick(124, 92, 6) + R(18, 142, cw-36, 6, LINE, 'rx="3"') + R(18, 142, cw-36, 6, AQUA, f'rx="3" class="load"'))
-    draw = dict(model=model, code=code, shell=shell)
+    def test():
+        cells = "".join(R(20+c*37, 22+r*42, 29, 32, "#14213f", f'rx="6" stroke="{LINE}" stroke-width="2"') + f'<g class="in" {late((r*6+c)*.6)}>' + R(20+c*37, 22+r*42, 29, 32, "#1c5566", f'rx="6" stroke="{AQUA}" stroke-width="2.5"') + "</g>" for r in range(3) for c in range(6))
+        return cells + f'<g class="in" {late(11)}><circle cx="212" cy="122" r="25" fill="#14213f" stroke="{ORG}" stroke-width="3"/><path d="M201 122l8 9l15 -17" fill="none" stroke="{ORG}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    draw = dict(model=model, code=code, test=test, shell=shell)
     for i, ((name, kind, _), lines) in enumerate(zip(steps, texts)):
-        x = 30 + i*(cw+gap+0); col = (VIO, AQUA, ORG)[i % 3]
-        b.append(f'<g transform="translate({x} {top})"><clipPath id="w{i}"><rect width="{cw}" height="160" rx="12"/></clipPath><g clip-path="url(#w{i})">{R(0, 0, cw, 160, "#0f1a33")}{draw[kind]()}</g>' + R(0, 0, cw, 160, "none", f'rx="12" stroke="{LINE}" stroke-width="2"') + "</g>"
-                 + T(x, top+200, name, 27, col, "Bold") + "".join(T(x, top+236+k*31, l, 23, TXT) for k, l in enumerate(lines)))
-        if i: b.append(f'<path d="M{x-gap+8} {top+80}h14M{x-gap+18} {top+72}l9 8l-9 8" fill="none" stroke="{SOFT}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
+        x = 30 + i*(col_w+gap); col = (VIO, AQUA, ORG)[i % 3]; mid = top + ph/2
+        b.append(f'<g transform="translate({x:g} {top}) scale({z:.4f})"><clipPath id="w{i}"><rect width="{cw}" height="160" rx="14"/></clipPath><g clip-path="url(#w{i})">{R(0, 0, cw, 160, "#0f1a33")}{draw[kind]()}</g>' + R(0, 0, cw, 160, "none", f'rx="14" stroke="{LINE}" stroke-width="2.5"') + "</g>"
+                 + T(x, round(top+ph+36), name, 21, col, "Bold") + "".join(T(x, round(top+ph+67)+k*27, l, 20, TXT) for k, l in enumerate(lines)))
+        if i: b.append(f'<path d="M{x-gap+8:g} {mid:g}h12M{x-gap+16:g} {mid-7:g}l8 7l-8 7" fill="none" stroke="{SOFT}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
     css = (f"@keyframes in{{0%{{opacity:0}}5%,88%{{opacity:1}}94%,100%{{opacity:0}}}}.in{{animation:in {loop}s linear infinite backwards}}"
            f"@keyframes type{{0%{{transform:scaleX(0);opacity:1}}5%,88%{{transform:none;opacity:1}}94%,100%{{transform:none;opacity:0}}}}.type{{transform-box:fill-box;transform-origin:left;animation:type {loop}s linear infinite backwards}}"
            f"@keyframes load{{0%,10%{{transform:scaleX(0)}}50%{{transform:scaleX(.6)}}80%,100%{{transform:none}}}}.load{{transform-box:fill-box;transform-origin:left;animation:load {loop}s ease-in-out infinite}}"
