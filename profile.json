@@ -4,14 +4,27 @@
   "field": "C++ & Embedded",
   "journey": [
     [
-      "INTRO",
-      "Software engineer",
-      "C++ and embedded software on Linux."
-    ],
-    [
       "EDUCATION",
       "University of Bari Aldo Moro",
-      "B.Sc. in Computer Science and Digital Communication, 2026, with an experimental thesis on procedural level generation."
+      "B.Sc. in Computer Science and Digital Communication, 2026. From algorithms and operating systems to software engineering, networks and security."
+    ],
+    [
+      "THESIS",
+      "Procedural map generation",
+      [
+        [
+          "Goal",
+          "Maps for A Bug Fix created by algorithms instead of by hand."
+        ],
+        [
+          "Methods",
+          "Evolutionary algorithms, mission graphs, generative grammars, Voronoi diagrams."
+        ],
+        [
+          "Research",
+          "Study of the field and an experiment with a sample of people to evaluate its impact."
+        ]
+      ]
     ],
     [
       "PERSONAL",
@@ -19,11 +32,11 @@
       [
         [
           "Weather",
-          "Command-line forecasts in C++20."
+          "Command-line forecasts in C++20 that tell apart cities with the same name."
         ],
         [
           "A Bug Fix",
-          "2D action platformer in Godot, with combos, parries and a boss fight."
+          "2D platformer set inside an operating system, on maps built by my procedural generator."
         ]
       ]
     ],
@@ -48,7 +61,7 @@
     [
       "NOW",
       "Aerospace & Defense",
-      "Test Software Engineer since October 2026."
+      "Software Engineer since October 2026."
     ]
   ],
   "skills": [
@@ -66,9 +79,16 @@
       ]
     ],
     [
-      "Tools",
+      "Systems",
       [
         "Linux",
+        "Computer architecture",
+        "HDL"
+      ]
+    ],
+    [
+      "Tools",
+      [
         "Git",
         "CMake",
         "Docker",
@@ -77,20 +97,12 @@
         "Laravel",
         "Godot"
       ]
-    ],
-    [
-      "Basics",
-      [
-        "Computer architecture",
-        "HDL",
-        "Machine learning"
-      ]
     ]
   ],
   "path": [
     [
       "Oct 2026 - now",
-      "Test Software Engineer",
+      "Software Engineer",
       "Aerospace & Defense"
     ],
     [
@@ -120,14 +132,14 @@
       [
         "A Bug Fix",
         "https://github.com/Lionjj/A-bug-fix",
-        "2D action platformer made in Godot, with combos, parries, enemy state machines and a boss fight."
+        "2D action platformer set inside an operating system, where you play a software process. It has combos, parries, enemy state machines and a boss fight, on maps created by my own procedural generation system. Made in Godot."
       ]
     ],
     "University projects": [
       [
         "Procedural map generation",
         "",
-        "Experimental thesis on the maps of A Bug Fix, combining generative grammars, mission graphs, evolutionary algorithms and Voronoi diagrams. Built with Godot."
+        "Experimental thesis on the maps of A Bug Fix. It combines evolutionary algorithms, mission graphs, generative grammars and Voronoi diagrams. It includes a study of the field and an experiment with a sample of people to evaluate the impact of this approach. Built with Godot."
       ],
       [
         "ILovePizza",
@@ -142,7 +154,7 @@
       [
         "JobNet",
         "https://github.com/Lionjj/Jobnet",
-        "Recruiting platform with job offers, applications, interview proposals, chat and notifications. Built with Laravel, MySQL, Redis and Docker."
+        "Recruiting platform where candidates and recruiters meet, with job offers, applications, interview proposals, chat and notifications. Built with Laravel, MySQL, Redis and Docker, written with a teammate."
       ],
       [
         "Heart disease classifier",
@@ -155,5 +167,76 @@
         "Art gallery manager in C for visitors and curators, written with a teammate."
       ]
     ]
-  }
+  },
+  "studies": [
+    [
+      "Software engineering",
+      "blocks",
+      [
+        "Requirements analysis",
+        "UML",
+        "Scrum",
+        "Software life cycle",
+        "Software quality"
+      ],
+      "Software Engineering"
+    ],
+    [
+      "Systems",
+      "chip",
+      [
+        "Operating systems",
+        "Linux",
+        "Processes",
+        "Memory",
+        "Computer architecture"
+      ],
+      "Computer Architecture and Operating Systems"
+    ],
+    [
+      "Cybersecurity",
+      "shield",
+      [
+        "Information security",
+        "Social engineering",
+        "Data protection",
+        "Risk awareness"
+      ],
+      "Information Security"
+    ],
+    [
+      "Networks + Web",
+      "net",
+      [
+        "Computer networks",
+        "Digital communication",
+        "Web programming",
+        "Web APIs"
+      ],
+      "Computer Networks, Web Programming"
+    ],
+    [
+      "Algorithms + Data",
+      "tree",
+      [
+        "Algorithms",
+        "Data structures",
+        "Databases",
+        "SQL",
+        "Computability"
+      ],
+      "Algorithms and Data Structures, Databases"
+    ],
+    [
+      "AI + Interaction",
+      "brain",
+      [
+        "Machine learning",
+        "Model evaluation",
+        "Human-computer interaction",
+        "Usability"
+      ],
+      "Intelligent Systems, Human-Computer Interaction"
+    ]
+  ]
 }

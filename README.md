@@ -1,23 +1,27 @@
-<img src="assets/banner.svg" alt="Ragnar.exe, Software Engineer, C++ &amp; Embedded. A satellite orbits the Earth at night." width="100%">
-
-<img src="assets/about.svg" alt="About. Intro: Software engineer. C++ and embedded software on Linux. Education: University of Bari Aldo Moro. B.Sc. in Computer Science and Digital Communication, 2026, with an experimental thesis on procedural level generation. Personal: Personal projects. Weather: Command-line forecasts in C++20. A Bug Fix: 2D action platformer in Godot, with combos, parries and a boss fight. University: University projects. ILovePizza: Recipe blog with posts, likes, comments and search, in Laravel. Sneaky: Security awareness demo on social engineering and data theft. And more: JobNet in Laravel, a heart disease classifier in Python, MyGallery in C. Now: Aerospace &amp; Defense. Test Software Engineer since October 2026." width="100%">
+<img src="assets/scene.svg" alt="Ragnar.exe, Software Engineer, C++ &amp; Embedded. Education: University of Bari Aldo Moro. B.Sc. in Computer Science and Digital Communication, 2026. From algorithms and operating systems to software engineering, networks and security. Thesis: Procedural map generation. Goal: Maps for A Bug Fix created by algorithms instead of by hand. Methods: Evolutionary algorithms, mission graphs, generative grammars, Voronoi diagrams. Research: Study of the field and an experiment with a sample of people to evaluate its impact. Personal: Personal projects. Weather: Command-line forecasts in C++20 that tell apart cities with the same name. A Bug Fix: 2D platformer set inside an operating system, on maps built by my procedural generator. University: University projects. ILovePizza: Recipe blog with posts, likes, comments and search, in Laravel. Sneaky: Security awareness demo on social engineering and data theft. And more: JobNet in Laravel, a heart disease classifier in Python, MyGallery in C. Now: Aerospace &amp; Defense. Software Engineer since October 2026." width="100%">
 
 <p>
-  <img src="assets/skills.svg" alt="Skills. Languages: C++, C, C#, Python, Java, PHP, JavaScript, GDScript. Tools: Linux, Git, CMake, Docker, MySQL, .NET, Laravel, Godot. Basics: Computer architecture, HDL, Machine learning" width="410">
-  <img src="assets/path.svg" alt="Path. Oct 2026 - now: Test Software Engineer, Aerospace &amp; Defense. 2022 - 2023: Full-Stack Developer Intern, Web platforms and business software in .NET. 2026: University of Bari Aldo Moro, B.Sc. Computer Science and Digital Communication" width="410">
+  <img src="assets/skills.svg" alt="Skills. Languages: C++, C, C#, Python, Java, PHP, JavaScript, GDScript. Systems: Linux, Computer architecture, HDL. Tools: Git, CMake, Docker, MySQL, .NET, Laravel, Godot" width="410">
+  <img src="assets/path.svg" alt="Path. Oct 2026 - now: Software Engineer, Aerospace &amp; Defense. 2022 - 2023: Full-Stack Developer Intern, Web platforms and business software in .NET. 2026: University of Bari Aldo Moro, B.Sc. Computer Science and Digital Communication" width="410">
+  <img src="assets/study-software-engineering.svg" alt="Software engineering: Requirements analysis, UML, Scrum, Software life cycle, Software quality. From: Software Engineering" width="410">
+  <img src="assets/study-systems.svg" alt="Systems: Operating systems, Linux, Processes, Memory, Computer architecture. From: Computer Architecture and Operating Systems" width="410">
+  <img src="assets/study-cybersecurity.svg" alt="Cybersecurity: Information security, Social engineering, Data protection, Risk awareness. From: Information Security" width="410">
+  <img src="assets/study-networks-web.svg" alt="Networks + Web: Computer networks, Digital communication, Web programming, Web APIs. From: Computer Networks, Web Programming" width="410">
+  <img src="assets/study-algorithms-data.svg" alt="Algorithms + Data: Algorithms, Data structures, Databases, SQL, Computability. From: Algorithms and Data Structures, Databases" width="410">
+  <img src="assets/study-ai-interaction.svg" alt="AI + Interaction: Machine learning, Model evaluation, Human-computer interaction, Usability. From: Intelligent Systems, Human-Computer Interaction" width="410">
 </p>
 
 ### Personal projects
 
 - **[Weather](https://github.com/Lionjj/Weather)**: Command-line app for live forecasts in C++20, built with CMake, libcurl and nlohmann/json.
-- **[A Bug Fix](https://github.com/Lionjj/A-bug-fix)**: 2D action platformer made in Godot, with combos, parries, enemy state machines and a boss fight.
+- **[A Bug Fix](https://github.com/Lionjj/A-bug-fix)**: 2D action platformer set inside an operating system, where you play a software process. It has combos, parries, enemy state machines and a boss fight, on maps created by my own procedural generation system. Made in Godot.
 
 ### University projects
 
-- **Procedural map generation**: Experimental thesis on the maps of A Bug Fix, combining generative grammars, mission graphs, evolutionary algorithms and Voronoi diagrams. Built with Godot.
+- **Procedural map generation**: Experimental thesis on the maps of A Bug Fix. It combines evolutionary algorithms, mission graphs, generative grammars and Voronoi diagrams. It includes a study of the field and an experiment with a sample of people to evaluate the impact of this approach. Built with Godot.
 - **[ILovePizza](https://github.com/CreepTVI/Progetto_IUM-PPW)**: Blog about pizza where users post recipes, like and comment on posts, and search for posts and other users. Built with Laravel, written with a teammate.
 - **Sneaky**: Educational cybersecurity project that shows how social engineering can lead someone to install an app that exposes their personal data. Its goal is to raise awareness of these risks. Built in C# with two teammates.
-- **[JobNet](https://github.com/Lionjj/Jobnet)**: Recruiting platform with job offers, applications, interview proposals, chat and notifications. Built with Laravel, MySQL, Redis and Docker.
+- **[JobNet](https://github.com/Lionjj/Jobnet)**: Recruiting platform where candidates and recruiters meet, with job offers, applications, interview proposals, chat and notifications. Built with Laravel, MySQL, Redis and Docker, written with a teammate.
 - **[Heart disease classifier](https://github.com/Lionjj/Progetto_SI)**: Training pipeline that compares Random Forest, k-NN and Decision Tree on the UCI Cleveland dataset. Built with Python and scikit-learn.
 - **[MyGallery](https://github.com/Lionjj/GalleriaDarte)**: Art gallery manager in C for visitors and curators, written with a teammate.
 

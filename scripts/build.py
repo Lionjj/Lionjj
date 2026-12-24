@@ -6,7 +6,9 @@ ROOT = Path(__file__).resolve().parent.parent
 P = json.loads((ROOT / "profile.json").read_text())
 BG, LINE, ORG, VIO, AQUA, TXT, SOFT = "#0a1224", "#2a3b66", "#ffa24a", "#a78bff", "#5be3e6", "#eef3ff", "#93a3c7"
 cache, wanted = {}, []
-alt_a = "About. " + " ".join(f"{t.capitalize()}: {h}. " + (d if isinstance(d, str) else " ".join(f"{k}: {v}" for k, v in d)) for t, h, d in P["journey"])
+alt_study = lambda i: f"{i[0]}: {', '.join(i[2])}. From: {i[3]}"
+slug = lambda i: "study-" + "".join(c if c.isalnum() else "-" for c in i[0].lower()).replace("---", "-")
+alt_a = f'{P["name"]}, {P["role"]}, {P["field"]}. ' + " ".join(f"{t.capitalize()}: {h}. " + (d if isinstance(d, str) else " ".join(f"{k}: {v}" for k, v in d)) for t, h, d in P["journey"])
 
 def glyphs(s, size, weight):
     k = (f"AvenirNext-{weight}", size, s)
@@ -23,29 +25,6 @@ def svg(w, h, label, body, css=""):
     if css: css = f"<style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>"
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">{css}{"".join(body)}</svg>'
 
-def banner():
-    rnd = random.Random(8); b = []; W = 1200; cx, cy, re, ro = 830, 700, 430, 545
-    css = (f"@keyframes orb{{from{{transform:rotate(-50deg)}}to{{transform:rotate(50deg)}}}}.orb{{transform-origin:{cx}px {cy}px;transform:rotate(14deg);animation:orb 24s linear -7s infinite}}"
-           "@keyframes tw{50%{opacity:.2}}.tw{animation:tw 4s infinite}@keyframes ping{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:0}}.ping{animation:ping 3s ease-out infinite}")
-    b.append(f'<defs><clipPath id="c"><rect width="{W}" height="420" rx="10"/></clipPath><clipPath id="e"><circle cx="{cx}" cy="{cy}" r="{re}"/></clipPath>'
-             f'<radialGradient id="g" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{re+70}"><stop offset=".85" stop-color="{AQUA}" stop-opacity=".55"/><stop offset="1" stop-color="{AQUA}" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#c)">' + R(0, 0, W, 420, BG))
-    stars = [(rnd.randint(0, W), rnd.randint(6, 410)) for _ in range(110)]
-    for i, (x, y) in enumerate(q for q in stars if not (40 < q[0] < 680 and 50 < q[1] < 245)):
-        b.append(f'<circle cx="{x}" cy="{y}" r="{rnd.choice([.9,1.3,1.9])}" fill="{TXT}" opacity=".7"' + (f' class="tw" style="animation-delay:-{i%7}s"' if i % 3 == 0 else "") + "/>")
-    b.append(f'<circle cx="{cx}" cy="{cy}" r="{re+70}" fill="url(#g)"/><circle cx="{cx}" cy="{cy}" r="{re}" fill="#0b1c38" stroke="{AQUA}" stroke-width="3"/><g clip-path="url(#e)" fill="none" stroke="{LINE}" stroke-width="1.5">')
-    for k in (.25, .5, .75): b.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{re*k}" ry="{re}"/>')
-    for a in (20, 38, 56): b.append(f'<ellipse cx="{cx}" cy="{cy-re*math.sin(math.radians(a))+60:.0f}" rx="{re*math.cos(math.radians(a))+30:.0f}" ry="70"/>')
-    b.append(f'<g fill="{ORG}" stroke="none">')
-    for _ in range(22): b.append(f'<circle cx="{rnd.gauss(rnd.choice([700,850,990]),32):.0f}" cy="{rnd.gauss(360,24):.0f}" r="{rnd.choice([2,3,4])}"/>')
-    b.append(f'</g></g><g transform="translate(850 345)"><circle class="ping" r="60" fill="none" stroke="{ORG}" stroke-width="2.5"/><circle r="6" fill="{ORG}"/></g>'
-             f'<circle cx="{cx}" cy="{cy}" r="{ro}" fill="none" stroke="{VIO}" stroke-width="2" stroke-dasharray="3 11" stroke-linecap="round"/>')
-    panel = lambda x: R(x, -15, 54, 30, "#1b2a5c", f'stroke="{VIO}" stroke-width="2.5"') + f'<path d="M{x+18} -15V15M{x+36} -15V15" stroke="{VIO}" stroke-width="1.5"/>'
-    b.append(f'<g class="orb"><g transform="translate({cx} {cy-ro})"><path d="M-30 0H30" stroke="{TXT}" stroke-width="4"/>{panel(-80)}{panel(26)}'
-             + R(-17, -21, 34, 42, "#16213f", f'rx="4" stroke="{TXT}" stroke-width="3"') + f'<path d="M-13 30A13 13 0 0 1 13 30Z" fill="{ORG}"/><path d="M0 21V36" stroke="{ORG}" stroke-width="3"/></g></g>')
-    size = min(88, int(88 * 600 / max(width(P["name"], 88, "Heavy"), 1)))
-    b.append(T(60, 128, P["name"], size, TXT, "Heavy") + T(63, 188, P["role"], 32, ORG, "DemiBold") + T(63, 229, P["field"], 26, AQUA) + "</g>")
-    return svg(W, 420, f'{P["name"]}, {P["role"]}, {P["field"]}', b, css)
-
 def wrap(s, size, weight, room):
     space, lines, used = width("n n", size, weight) - width("nn", size, weight), [[]], 0
     for word in s.split():
@@ -54,16 +33,40 @@ def wrap(s, size, weight, room):
         used += w + (space if lines[-1] else 0); lines[-1].append(word)
     return [" ".join(l) for l in lines]
 
-def planet(i, r):
-    """One planet per stop, drawn around 0,0: grid, rings, storm, moons, beacon."""
+def voronoi(sites, box):
+    """Cells of the plane closest to each site, clipped to a square: one polygon per site."""
+    cells = []
+    for i, (ax, ay) in enumerate(sites):
+        poly = [(-box, -box), (box, -box), (box, box), (-box, box)]
+        for j, (cx, cy) in enumerate(sites):
+            if i == j: continue
+            side = lambda p: (p[0]-(ax+cx)/2)*(cx-ax) + (p[1]-(ay+cy)/2)*(cy-ay); out = []
+            for p, q in zip(poly, poly[1:] + poly[:1]):
+                sp, sq = side(p), side(q)
+                if sp <= 0: out.append(p)
+                if sp*sq < 0: t = sp/(sp-sq); out.append((p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])))
+            poly = out
+        cells.append(poly)
+    return cells
+
+KINDS = {"EDUCATION": 1, "THESIS": 0, "PERSONAL": 2, "UNIVERSITY": 3}  # any other stop gets the planet with the beacon
+def planet(tag, r):
+    """One planet per stop, drawn around 0,0: Voronoi cells, rings, storm, moons, beacon."""
+    i = KINDS.get(tag, 4)
     col = [AQUA, VIO, ORG, VIO, AQUA][i % 5]; dark = ["#0b1c38", "#1b1a45", "#3a2233", "#16213f", "#0b2a3a"][i % 5]
     ball = lambda inner: (f'<circle r="{r+26}" fill="{col}" opacity=".07"/><circle r="{r+12}" fill="{col}" opacity=".1"/><circle r="{r}" fill="{dark}"/><g clip-path="url(#ball)">{inner}'
                           f'<path d="M0 {-r-4}A{r+4} {r+4} 0 0 1 0 {r+4}A{r*1.35:.0f} {r*1.35:.0f} 0 0 0 0 {-r-4}Z" fill="{BG}" opacity=".45"/></g><circle r="{r}" fill="none" stroke="{col}" stroke-width="3.5"/>')
     moon = lambda rad, size, fill, sec, off: f'<g class="spin" style="animation-duration:{sec}s;animation-delay:-{off}s"><circle cx="{rad}" r="{size}" fill="{fill}"/></g>'
-    if i % 5 == 0:
-        grid = "".join(f'<ellipse rx="{r*k:.0f}" ry="{r}"/>' for k in (.35, .72)) + "".join(f'<path d="M{-r} {y}H{r}"/>' for y in (-60, -20, 20, 60))
-        lights = "".join(f'<circle cx="{x}" cy="{y}" r="{q}"/>' for x, y, q in ((-58,-34,4),(-44,-24,3),(-50,-8,3),(-12,30,4),(2,40,3),(-20,46,3),(-70,20,3),(24,-52,3)))
-        return ball(f'<g fill="none" stroke="{LINE}" stroke-width="2">{grid}</g><g fill="{ORG}">{lights}</g>')
+    if i == 0:
+        rnd = random.Random(5); sites = []
+        while len(sites) < 17:
+            q = (rnd.randint(-100, 100), rnd.randint(-100, 100))
+            if all(math.dist(q, o) > 40 for o in sites): sites.append(q)
+        cells = "".join(f'<path d="M{"L".join(f"{x:.0f} {y:.0f}" for x, y in c)}Z" fill="{["#12325a", "#17406a", "#1c5566", "#0f2747"][k % 4]}" stroke="{AQUA}" stroke-width="1.8" stroke-opacity=".7"/>' for k, c in enumerate(voronoi(sites, 125)))
+        inside = sorted(q for q in sites if math.hypot(*q) < 88); route = [inside.pop(0)]
+        while inside and len(route) < 7: route.append(inside.pop(min(range(len(inside)), key=lambda j: math.dist(inside[j], route[-1]))))
+        graph = f'<path d="M{"L".join(f"{x} {y}" for x, y in route)}" fill="none" stroke="{ORG}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>' + "".join(f'<circle cx="{x}" cy="{y}" r="7" fill="{BG}" stroke="{ORG}" stroke-width="3"/><circle class="node" style="animation-delay:{k*.5-3:g}s" cx="{x}" cy="{y}" r="5" fill="{ORG}"/>' for k, (x, y) in enumerate(route))
+        return ball(cells) + graph
     if i % 5 == 1:
         ring = lambda half: "".join(f'<path d="M{-a} 0A{a} {c} 0 0 {half} {a} 0" fill="none" stroke="{k}" stroke-width="{w}"/>' for a, c, k, w in ((r*1.55, r*.36, AQUA, 5), (r*1.36, r*.29, TXT, 2)))
         bands = "".join(f'<path d="M{-r} {y}Q0 {y+22} {r} {y}" fill="none" stroke="{VIO}" stroke-width="{w}" opacity=".45"/>' for y, w in ((-58,8),(-22,4),(28,10),(62,5)))
@@ -81,49 +84,82 @@ def planet(i, r):
     return ball(land + ping) + f'<circle r="{r+36}" fill="none" stroke="{VIO}" stroke-width="2" stroke-dasharray="3 11" stroke-linecap="round"/><g class="spin" style="animation-duration:11s;animation-delay:-7s"><g transform="translate({r+36} 0)">' \
         + R(-6, -24, 12, 15, "#1b2a5c", f'stroke="{VIO}" stroke-width="2"') + R(-6, 9, 12, 15, "#1b2a5c", f'stroke="{VIO}" stroke-width="2"') + R(-7, -8, 14, 16, TXT, 'rx="3"') + "</g></g>"
 
-def about():
-    """Journey panel: the ship stays in view, the planets come to it, each stop shows one part of the text."""
-    J = P["journey"]; n = len(J); W, H = 1200, 440; S, go = 8.5, 1.9; stay = S - go; L = n*S
-    px, py, r, sx, sy = 995, 188, 104, 768, 200
-    pc = lambda t, whole: f"{t/whole*100:.2f}%"
-    slide = lambda name, dist: f"@keyframes {name}{{" + "".join(f"{pc(i*S, L)},{pc(i*S+stay, L)}{{transform:translateX({-i*dist}px);animation-timing-function:cubic-bezier(.6,0,.25,1)}}" for i in range(n)) + f"to{{transform:translateX({-n*dist}px)}}}}.{name}{{animation:{name} {L}s linear infinite}}"
-    css = (slide("world", W) + slide("far", W//n) + slide("near", 2*W//n)
-           + f"@keyframes say{{0%,{pc(stay-.3, L)}{{opacity:1;transform:none}}{pc(stay, L)}{{opacity:0;transform:translateX(-40px)}}{pc(stay+.01, L)},{pc(L-.5, L)}{{opacity:0;transform:translateX(40px)}}to{{opacity:1;transform:none}}}}.say{{opacity:0;animation:say {L}s linear infinite}}.say.first{{opacity:1}}"
-           f"@keyframes lit{{0%,{pc(stay, L)}{{opacity:1}}{pc(stay+.3, L)},{pc(L-.4, L)}{{opacity:0}}to{{opacity:1}}}}.lit{{opacity:0;animation:lit {L}s linear infinite}}.lit.first{{opacity:1}}"
-           f"@keyframes ship{{0%,{pc(stay-.25, S)}{{transform:none;animation-timing-function:ease-in-out}}{pc(stay+go*.4, S)}{{transform:translate(-150px,-34px) rotate(-7deg);animation-timing-function:ease-in-out}}{pc(stay+go*.72, S)}{{transform:translate(-70px,14px) rotate(4deg);animation-timing-function:ease-out}}to{{transform:none}}}}.ship{{animation:ship {S}s infinite}}"
-           f"@keyframes burn{{0%,{pc(stay-.35, S)}{{transform:scaleX(.45)}}{pc(stay, S)},{pc(stay+go*.6, S)}{{transform:scaleX(1.7)}}to{{transform:scaleX(.45)}}}}.burn{{transform:scaleX(.45);animation:burn {S}s linear infinite}}"
-           f"@keyframes rush{{0%,{pc(stay, S)}{{opacity:0;transform:translateX(500px)}}{pc(stay+go*.35, S)}{{opacity:.8}}{pc(stay+go*.8, S)},to{{opacity:0;transform:translateX(-700px)}}}}.rush{{opacity:0;animation:rush {S}s linear infinite}}"
-           "@keyframes bob{50%{transform:translateY(-7px)}}.bob{animation:bob 3.75s ease-in-out infinite}@keyframes fl{50%{transform:scaleX(.7)}}.fl{animation:fl .2s linear infinite}"
+EARTH = (470, 1060, 500, 620)  # center x, center y, radius, satellite orbit
+def earth():
+    """First stop: the night Earth with its satellite, cut by the mission bar."""
+    rnd = random.Random(8); cx, cy, re, ro = EARTH
+    panel = lambda x: R(x, -15, 54, 30, "#1b2a5c", f'stroke="{VIO}" stroke-width="2.5"') + f'<path d="M{x+18} -15V15M{x+36} -15V15" stroke="{VIO}" stroke-width="1.5"/>'
+    b = [f'<circle cx="{cx}" cy="{cy}" r="{re+90}" fill="url(#g)"/><circle cx="{cx}" cy="{cy}" r="{re}" fill="#0b1c38" stroke="{AQUA}" stroke-width="3"/><g clip-path="url(#e)" fill="none" stroke="{LINE}" stroke-width="1.5">']
+    for k in (.25, .5, .75): b.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{re*k}" ry="{re}"/>')
+    for a in (20, 38, 56): b.append(f'<ellipse cx="{cx}" cy="{cy-re*math.sin(math.radians(a))+60:.0f}" rx="{re*math.cos(math.radians(a))+30:.0f}" ry="85"/>')
+    b.append(f'<g fill="{ORG}" stroke="none">' + "".join(f'<circle cx="{rnd.gauss(rnd.choice([270,470,660]),40):.0f}" cy="{rnd.gauss(700,38):.0f}" r="{rnd.choice([3,4,5])}"/>' for _ in range(30)) + "</g></g>")
+    b.append(f'<circle cx="{cx}" cy="{cy}" r="{ro}" fill="none" stroke="{VIO}" stroke-width="2" stroke-dasharray="3 11" stroke-linecap="round"/>')
+    b.append(f'<g class="orb"><g transform="translate({cx} {cy-ro}) scale(1.2)"><path d="M-30 0H30" stroke="{TXT}" stroke-width="4"/>{panel(-80)}{panel(26)}'
+             + R(-17, -21, 34, 42, "#16213f", f'rx="4" stroke="{TXT}" stroke-width="3"') + f'<path d="M-13 30A13 13 0 0 1 13 30Z" fill="{ORG}"/><path d="M0 21V36" stroke="{ORG}" stroke-width="3"/></g></g>')
+    # launch pad on the horizon
+    b.append(f'<path d="M{cx-50} {cy-re+2}H{cx+50}" stroke="{TXT}" stroke-width="6" stroke-linecap="round"/><path d="M{cx-42} {cy-re}V{cy-re-62}M{cx-42} {cy-re-56}H{cx-24}M{cx-42} {cy-re-30}H{cx-28}" stroke="{SOFT}" stroke-width="4" stroke-linecap="round"/>')
+    return "".join(b)
+
+def scene():
+    """One picture for name and story: the ship leaves the Earth, the planets come to it, each stop shows one part of the text."""
+    J = P["journey"]; n = len(J) + 1; W, H, bar = 900, 880, 792; S, go = 8.5, 2.2; stay = S - go; L = n*S
+    px, py, r, sx, sy = 640, 250, 104, 200, 250; ex, ey, er, eo = EARTH; pad = ey - er - 48
+    at = [0] + [1100 + i*W for i in range(n)]; at[n] = at[n-1] + W + 250
+    pc = lambda t, whole=L: f"{max(0, min(t/whole, 1))*100:.2f}%"
+    ease = "animation-timing-function:cubic-bezier(.6,0,.25,1)"
+    slide = lambda name, xs: f"@keyframes {name}{{" + "".join(f"{pc(i*S)},{pc(i*S+stay)}{{transform:translateX({-xs[i]}px);{ease}}}" for i in range(n)) + f"to{{transform:translateX({-xs[n]}px)}}}}.{name}{{animation:{name} {L}s linear infinite}}"
+    dock, fly = f"translate({ex}px,{pad}px) rotate(-90deg)", f"translate({sx}px,{sy}px) scale(1.3)"
+    ship = [f"0%,{pc(stay-.5)}{{transform:{dock};animation-timing-function:ease-in}}", f"{pc(stay+.35)}{{transform:translate({ex-10}px,330px) rotate(-80deg) scale(1.1);animation-timing-function:linear}}",
+            f"{pc(stay+1.1)}{{transform:translate(330px,205px) rotate(-14deg) scale(1.2);animation-timing-function:ease-out}}"]
+    for i in range(1, n):
+        ship.append(f"{pc(i*S)},{pc(i*S+stay-.25)}{{transform:{fly};animation-timing-function:ease-in-out}}")
+        if i < n-1: ship += [f"{pc(i*S+stay+go*.4)}{{transform:translate({sx+90}px,{sy-34}px) rotate(-7deg) scale(1.3);animation-timing-function:ease-in-out}}", f"{pc(i*S+stay+go*.72)}{{transform:translate({sx+45}px,{sy+14}px) rotate(4deg) scale(1.3);animation-timing-function:ease-out}}"]
+    ship += [f"{pc(L-go*.55)}{{transform:translate(330px,205px) rotate(-14deg) scale(1.2);animation-timing-function:ease-in-out}}", f"{pc(L-go*.2)}{{transform:translate({ex}px,350px) rotate(-90deg) scale(1.05);animation-timing-function:ease-out}}", f"to{{transform:{dock}}}"]
+    burn = [f"0%,{pc(stay-.8)}{{transform:scaleX(0)}}{pc(stay-.4)}{{transform:scaleX(1.3)}}{pc(stay+go*.6)}{{transform:scaleX(1.7)}}"]
+    for i in range(1, n): burn.append(f"{pc(i*S)},{pc(i*S+stay-.35)}{{transform:scaleX(.45)}}{pc(i*S+stay)},{pc(i*S+stay+go*.6)}{{transform:scaleX(1.7)}}")
+    small = "translate(0,-88px) scale(.36)"
+    css = (slide("world", at) + slide("far", [i*W//n for i in range(n+1)]) + slide("near", [2*i*W//n for i in range(n+1)])
+           + f"@keyframes name{{0%,{pc(stay-.2)}{{transform:none;{ease}}}{pc(stay+go*.6)},{pc(L-go*.7)}{{transform:{small};{ease}}}to{{transform:none}}}}.name{{transform-origin:50px 150px;animation:name {L}s infinite}}"
+           f"@keyframes say{{0%,{pc(stay-.3)}{{opacity:1;transform:none}}{pc(stay)}{{opacity:0;transform:translateX(-40px)}}{pc(stay+.01)},{pc(L-.5)}{{opacity:0;transform:translateX(40px)}}to{{opacity:1;transform:none}}}}.say{{opacity:0;animation:say {L}s linear infinite}}.say.first{{opacity:1}}"
+           f"@keyframes lit{{0%,{pc(stay)}{{opacity:1}}{pc(stay+.3)},{pc(L-.4)}{{opacity:0}}to{{opacity:1}}}}.lit{{opacity:0;animation:lit {L}s linear infinite}}.lit.first{{opacity:1}}"
+           f"@keyframes ship{{{''.join(ship)}}}.ship{{transform:{dock};animation:ship {L}s infinite}}@keyframes burn{{{''.join(burn)}to{{transform:scaleX(0)}}}}.burn{{transform:scaleX(0);animation:burn {L}s linear infinite}}"
+           f"@keyframes rush{{0%,{pc(stay+.3, S)}{{opacity:0;transform:translateX(400px)}}{pc(stay+go*.45, S)}{{opacity:.7}}{pc(stay+go*.8, S)},to{{opacity:0;transform:translateX(-600px)}}}}.rush{{opacity:0;animation:rush {S}s linear infinite}}"
+           f"@keyframes orb{{from{{transform:rotate(-75deg)}}to{{transform:rotate(75deg)}}}}.orb{{transform-origin:{ex}px {ey}px;transform:rotate(22deg);animation:orb {L}s linear -{L*97/150:.2f}s infinite}}"
+           "@keyframes fl{50%{transform:scaleX(.7)}}.fl{animation:fl .2s linear infinite}@keyframes node{0%,45%{opacity:0}10%,35%{opacity:1}}.node{animation:node 3s linear infinite}"
            "@keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin 9s linear infinite}@keyframes ping{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:0}}.ping{animation:ping 3s ease-out infinite}")
     rnd = random.Random(21)
-    sky = lambda k, sizes, op: f'<g fill="{TXT}" opacity="{op}">' + "".join(f'<circle cx="{rnd.randint(0, W)}" cy="{rnd.randint(8, 350)}" r="{rnd.choice(sizes)}"/>' for _ in range(k)) + "</g>"
-    far, near = sky(70, (.9, 1.2), .45), sky(16, (1.7, 2.2), .6)
-    b = [f'<defs><clipPath id="c"><rect width="{W}" height="{H}" rx="10"/></clipPath><clipPath id="ball"><circle r="{r}"/></clipPath><g id="far">{far}</g><g id="near">{near}</g><linearGradient id="calm"><stop offset=".92" stop-color="{BG}" stop-opacity=".8"/><stop offset="1" stop-color="{BG}" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#c)">', R(0, 0, W, H, BG),
-         f'<g class="far"><use href="#far"/><use href="#far" x="{W}"/></g><g class="near"><use href="#near"/><use href="#near" x="{W}"/><use href="#near" x="{2*W}"/></g>' + R(0, 60, 720, 270, "url(#calm)"),
-         f'<g class="rush" stroke="{AQUA}" stroke-width="2.5" stroke-linecap="round">' + "".join(f'<path d="M{rnd.randint(100, 1000)} {y}h{rnd.randint(90, 240)}"/>' for y in range(30, 350, 32)) + "</g>",
-         '<g class="world">' + "".join(f'<g transform="translate({px+i*W} {py})">{planet(i % n, r)}</g>' for i in range(n + 1)) + "</g>"]
-    for i, (tag, head, text) in enumerate(J):
-        size = min(46, int(46 * 620 / max(width(head, 46, "Heavy"), 1))); body = []
+    sky = lambda k, sizes, op: f'<g fill="{TXT}" opacity="{op}">' + "".join(f'<circle cx="{rnd.randint(0, W)}" cy="{rnd.randint(8, bar-8)}" r="{rnd.choice(sizes)}"/>' for _ in range(k)) + "</g>"
+    far, near = sky(90, (.9, 1.3), .5), sky(18, (1.7, 2.2), .6)
+    b = [f'<defs><clipPath id="c"><rect width="{W}" height="{H}" rx="10"/></clipPath><clipPath id="ball"><circle r="{r}"/></clipPath><clipPath id="e"><circle cx="{ex}" cy="{ey}" r="{er}"/></clipPath>'
+         f'<radialGradient id="g" gradientUnits="userSpaceOnUse" cx="{ex}" cy="{ey}" r="{er+90}"><stop offset=".85" stop-color="{AQUA}" stop-opacity=".55"/><stop offset="1" stop-color="{AQUA}" stop-opacity="0"/></radialGradient>'
+         f'<linearGradient id="calm" x2="0" y2="1"><stop offset="0" stop-color="{BG}" stop-opacity="0"/><stop offset=".3" stop-color="{BG}" stop-opacity=".85"/></linearGradient><g id="far">{far}</g><g id="near">{near}</g><g id="earth">{earth()}</g></defs><g clip-path="url(#c)">', R(0, 0, W, H, BG),
+         f'<g class="far"><use href="#far"/><use href="#far" x="{W}"/></g><g class="near"><use href="#near"/><use href="#near" x="{W}"/><use href="#near" x="{2*W}"/></g>', R(0, 390, W, bar-390, "url(#calm)"),
+         f'<g class="rush" stroke="{AQUA}" stroke-width="2.5" stroke-linecap="round">' + "".join(f'<path d="M{rnd.randint(60, 760)} {y}h{rnd.randint(90, 240)}"/>' for y in range(50, 470, 38)) + "</g>",
+         '<g class="world"><use href="#earth"/>' + "".join(f'<g transform="translate({px+at[i]} {py}) scale(1.25)">{planet(J[i-1][0], r)}</g>' for i in range(1, n)) + f'<use href="#earth" x="{at[n]}"/></g>']
+    size = min(122, int(122 * 780 / max(width(P["name"], 122, "Heavy"), 1))); low = (456 + bar) / 2
+    b.append('<g class="name">' + T(50, 150, P["name"], size, TXT, "Heavy") + "</g>" + '<g class="say first">' + T(54, 232, P["role"], 44, ORG, "DemiBold") + T(54, 284, P["field"], 36, AQUA) + "</g>")
+    for i, (tag, head, text) in enumerate(J, 1):
+        size = min(50, int(50 * 790 / max(width(head, 50, "Heavy"), 1))); body = []
         if isinstance(text, str):
-            lines = wrap(text, 29, "Medium", 610); y = 190 - len(lines)*20
-            body = [T(61, y+90+k*40, l, 29, "#c3cee8") for k, l in enumerate(lines)]
+            lines = wrap(text, 33, "Medium", 790); y = low - (len(lines)*45 + 50)/2 + 32
+            body = [T(51, y+58+k*45, l, 33, "#c3cee8") for k, l in enumerate(lines)]
         else:  # a list of [name, description]: names on the left, descriptions on the right
-            rows = [(name, wrap(d, 24, "Medium", 445)) for name, d in text]; size = min(size, 38)
-            y = 200 - (sum(len(l) for _, l in rows)*31 + (len(rows)-1)*13 + 48)/2 - 12; at = y + 92
+            rows = [(name, wrap(d, 27, "Medium", 595)) for name, d in text]; size = min(size, 44)
+            y = low - (sum(len(l) for _, l in rows)*34 + (len(rows)-1)*14 + 50)/2 + 26; row = y + 53
             for name, lines in rows:
-                body += [T(61, at, name, 25, AQUA, "Bold")] + [T(232, at+k*31, l, 24, "#c3cee8") for k, l in enumerate(lines)]; at += len(lines)*31 + 13
-        b.append(f'<g class="say{" first" if i == 0 else ""}" style="animation-delay:{i*S-L if i else 0:g}s">' + (T(61, y-10, tag, 23, ORG, "Bold") if isinstance(text, str) else "") + T(60, y+42, head, size, TXT if isinstance(text, str) else ORG, "Heavy") + "".join(body) + "</g>")
-    b.append(f'<g transform="translate({sx} {sy})"><g class="ship"><g class="bob"><g transform="translate(-40 0)"><g class="burn"><path class="fl" d="M0 -10Q-26 -9 -46 0Q-26 9 0 10Z" fill="{ORG}"/><path class="fl" d="M0 -5Q-14 -4 -24 0Q-14 4 0 5Z" fill="{TXT}"/></g></g>'
+                body += [T(51, row, name, 28, AQUA, "Bold")] + [T(245, row+k*34, l, 27, "#c3cee8") for k, l in enumerate(lines)]; row += len(lines)*34 + 14
+        b.append(f'<g class="say" style="animation-delay:{i*S-L:g}s">' + T(50, y, head, size, ORG, "Heavy") + "".join(body) + "</g>")
+    b.append(f'<g class="ship"><g transform="translate(-40 0)"><g class="burn"><path class="fl" d="M0 -10Q-26 -9 -46 0Q-26 9 0 10Z" fill="{ORG}"/><path class="fl" d="M0 -5Q-14 -4 -24 0Q-14 4 0 5Z" fill="{TXT}"/></g></g>'
              f'<path d="M-14 -13L-38 -34H-46L-36 -8ZM-14 13L-38 34H-46L-36 8Z" fill="{VIO}"/><path d="M-41 -11H-32V11H-41Z" fill="#5a6a96"/><path d="M50 0C34 -17 6 -20 -34 -14V14C6 20 34 17 50 0Z" fill="{TXT}"/>'
-             f'<path d="M50 0C43 -7 35 -12 27 -14.500V14.500C35 12 43 7 50 0Z" fill="{ORG}"/><circle cx="9" r="7.500" fill="#1f6f86" stroke="{BG}" stroke-width="2.5"/><circle cx="-13" r="5" fill="#1f6f86" stroke="{BG}" stroke-width="2.5"/></g></g></g>')
-    gap = (W - 240) / max(n - 1, 1); ny = 378
-    b.append(f'<path d="M120 {ny}H{W-120}" stroke="{LINE}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>')
-    for i, (tag, *_) in enumerate(J):
-        x = 120 + i*gap; at = f'class="lit{" first" if i == 0 else ""}" style="animation-delay:{i*S-L if i else 0:g}s"'
-        b.append(f'<circle cx="{x:g}" cy="{ny}" r="8" fill="{BG}" stroke="{VIO}" stroke-width="3"/>' + T(x, ny+35, tag, 19, SOFT, "DemiBold", "middle")
-                 + f'<g {at}><circle cx="{x:g}" cy="{ny}" r="15" fill="none" stroke="{ORG}" stroke-width="2" opacity=".6"/><circle cx="{x:g}" cy="{ny}" r="8" fill="{ORG}"/>' + T(x, ny+35, tag, 19, ORG, "DemiBold", "middle") + "</g>")
-    b.append("</g>" + R(1.5, 1.5, W-3, H-3, "none", f'rx="10" stroke="{ORG}" stroke-width="3"'))
-    return svg(W, H, alt_a, b, css)
+             f'<path d="M50 0C43 -7 35 -12 27 -14.500V14.500C35 12 43 7 50 0Z" fill="{ORG}"/><circle cx="9" r="7.500" fill="#1f6f86" stroke="{BG}" stroke-width="2.5"/><circle cx="-13" r="5" fill="#1f6f86" stroke="{BG}" stroke-width="2.5"/></g>')
+    b.append(R(0, bar, W, H-bar, BG) + f'<path d="M0 {bar}H{W}" stroke="{LINE}" stroke-width="2"/>')
+    gap = (W - 200) / max(n - 1, 1); ny = bar + 32
+    b.append(f'<path d="M100 {ny}H{W-100}" stroke="{LINE}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>')
+    for i, tag in enumerate(["EARTH"] + [x[0] for x in J]):
+        x = 100 + i*gap; on = f'class="lit{" first" if i == 0 else ""}" style="animation-delay:{i*S-L if i else 0:g}s"'
+        b.append(f'<circle cx="{x:g}" cy="{ny}" r="8" fill="{BG}" stroke="{VIO}" stroke-width="3"/>' + T(x, ny+38, tag, 19, SOFT, "DemiBold", "middle")
+                 + f'<g {on}><circle cx="{x:g}" cy="{ny}" r="15" fill="none" stroke="{ORG}" stroke-width="2" opacity=".6"/><circle cx="{x:g}" cy="{ny}" r="8" fill="{ORG}"/>' + T(x, ny+38, tag, 19, ORG, "DemiBold", "middle") + "</g>")
+    return svg(W, H, alt_a, b + ["</g>"], css)
 
 def frame(h, title, col): return [R(1.5, 1.5, 587, h-3, BG, f'rx="10" stroke="{col}" stroke-width="3"'), T(30, 52, title, 30, col, "Bold")]
 def skills(h):
@@ -182,11 +218,37 @@ def path(h):
                  + T(84, y+2, t, 23, TXT, "DemiBold") + T(84, y+30, d, 19, SOFT) + T(560, y+2, a, 19, ORG, "Medium", "end"))
     b.append(f'<g class="fly"><g transform="translate({X} {y0})"><g transform="translate(0 15)"><path class="fl" d="M-5 0Q-5 10 0 20Q5 10 5 0Z" fill="{ORG}"/></g><path d="M-7 4L-14 17V9L-7 -5ZM7 4L14 17V9L7 -5Z" fill="{VIO}"/><path d="M0 -24C9 -14 9 2 7 15H-7C-9 2 -9 -14 0 -24Z" fill="{TXT}"/><circle cy="-6" r="3.6" fill="#1f6f86"/></g></g>')
     return h, svg(590, h, "Path. " + ". ".join(f"{a}: {t}, {d}" for a, t, d in P["path"]), b, css)
+def icon(kind):
+    """Small animated sign in the top right corner of a study panel, drawn around 0,0."""
+    st = f'fill="#14213f" stroke="{TXT}" stroke-width="2.5" stroke-linejoin="round"'
+    dot = lambda x, y, k, r=5: f'<circle cx="{x}" cy="{y}" r="{r}" fill="#14213f" stroke="{TXT}" stroke-width="2.5"/><circle class="on" style="animation-delay:{k*.4-3.2:.1f}s" cx="{x}" cy="{y}" r="{r}" fill="{ORG}"/>'
+    wire = lambda d: f'<path d="{d}" fill="none" stroke="{SOFT}" stroke-width="2.5"/>'
+    if kind == "blocks": return "".join(f'<rect x="{x}" y="{y}" width="22" height="18" rx="3" {st}/><rect class="on" style="animation-delay:{k*.5-3.2:.1f}s" x="{x}" y="{y}" width="22" height="18" rx="3" fill="{ORG}"/>' for k, (x, y) in enumerate(((-24, 5), (2, 5), (-11, -17))))
+    if kind == "chip": return wire("M-9 -26V26M0 -26V26M9 -26V26M-26 -9H26M-26 0H26M-26 9H26") + f'<rect x="-17" y="-17" width="34" height="34" rx="4" {st}/>' + dot(0, 0, 0, 6)
+    if kind == "shield": return f'<path d="M0 -26L22 -17V1C22 14 13 22 0 28C-13 22 -22 14 -22 1V-17Z" {st}/><path class="on" d="M-9 1L-2 9L11 -8" fill="none" stroke="{ORG}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>'
+    if kind == "net": return wire("M-22 12L-6 -16L20 -8L8 18ZM-6 -16L8 18") + dot(-22, 12, 0) + dot(-6, -16, 1) + dot(20, -8, 2) + dot(8, 18, 3)
+    if kind == "tree": return wire("M0 -20L-15 2L-24 22M-15 2L-5 22M0 -20L15 2L22 22") + dot(0, -20, 0) + dot(-15, 2, 1) + dot(15, 2, 1) + dot(-24, 22, 2) + dot(-5, 22, 2) + dot(22, 22, 2)
+    pts = [(-22, -12), (-22, 12), (0, -20), (0, 0), (0, 20), (22, 0)]
+    return wire("".join(f"M{a} {b}L{c} {e}" for a, b in pts[:2] for c, e in pts[2:5]) + "".join(f"M{c} {e}L22 0" for c, e in pts[2:5])) + "".join(dot(x, y, k) for (x, y), k in zip(pts, (0, 0, 1, 1, 1, 2)))
+
+def study(k, item):
+    """One subject: topics as chips that light up in turn, and the courses they come from."""
+    title, kind, topics, course = item; col = [AQUA, VIO, ORG][k % 3]; h = 232
+    b, x, y = frame(h, title, col), 30, 106; loop = max(5, len(topics)*.6 + 2)
+    for n, s in enumerate(topics):
+        w = width(s, 21) + 30
+        if x + w > 562 and x > 30: x = 30; y += 50
+        b.append(R(x, y-28, w, 41, "#14213f", f'rx="20.500" stroke="{LINE}" stroke-width="1.5"') + R(x, y-28, w, 41, "#1c5566", f'rx="20.500" stroke="{AQUA}" stroke-width="2.5" class="hit" style="animation-delay:{n*.6:.1f}s"')
+                 + T(x+w/2, y, s, 21, TXT, "Medium", "middle")); x += w + 10
+    b.append(T(30, h-24, "Course" + ("s" if ", " in course else "") + ": " + course, 18, SOFT) + f'<g transform="translate(536 46)">{icon(kind)}</g>')
+    css = (f"@keyframes hit{{0%{{opacity:0}}4%{{opacity:1}}26%,100%{{opacity:0}}}}.hit{{opacity:0;animation:hit {loop:.1f}s linear infinite}}"
+           "@keyframes on{0%{opacity:0}8%,30%{opacity:1}55%,100%{opacity:0}}.on{opacity:0;animation:on 3.2s linear infinite}")
+    return svg(590, h, alt_study(item), b, css)
 def button(t): return svg(390, 64, t, [R(1.5, 1.5, 387, 61, BG, f'rx="10" stroke="{ORG}" stroke-width="3"'), T(195, 41, t, 25, TXT, "DemiBold", "middle")])
 
 def render():
     h = max(skills(300)[0], path(300)[0])
-    return {"banner": banner(), "about": about(), "skills": skills(h)[1], "path": path(h)[1], **{f"contact-{t.lower()}": button(t) for t, _ in P["contacts"]}}
+    return {"scene": scene(), "skills": skills(h)[1], "path": path(h)[1], **{slug(i): study(k, i) for k, i in enumerate(P.get("studies", []))}, **{f"contact-{t.lower()}": button(t) for t, _ in P["contacts"]}}
 while True:
     wanted.clear(); files = render()
     if not wanted: break
@@ -194,21 +256,21 @@ while True:
     res = subprocess.run(["swift", str(ROOT/"scripts/outline.swift")], input=json.dumps(keys), capture_output=True, text=True)
     if res.returncode: raise SystemExit(res.stderr)
     cache.update(zip(keys, map(tuple, json.loads(res.stdout))))
-for old in (ROOT/"assets").glob("contact-*.svg"): old.unlink()
+for old in (ROOT/"assets").glob("*.svg"): old.unlink()
 for n, s in files.items(): (ROOT/"assets"/f"{n}.svg").write_text(s)
 
 E = lambda s: escape(s, quote=True)
 alt_s = "Skills. " + ". ".join(f'{k}: {", ".join(v)}' for k, v in P["skills"])
 alt_p = "Path. " + ". ".join(f"{a}: {t}, {d}" for a, t, d in P["path"])
+studies = "\n".join(f'  <img src="assets/{slug(i)}.svg" alt="{E(alt_study(i))}" width="410">' for i in P.get("studies", []))
 links = "\n".join(f'  <a href="{E(u)}"><img src="assets/contact-{t.lower()}.svg" alt="{E(t)}" width="270"></a>' for t, u in P["contacts"])
 projects = "".join(f"### {group}\n\n" + "\n".join((f"- **[{t}]({u})**: {d}" if u else f"- **{t}**: {d}") for t, u, d in items) + "\n\n" for group, items in P.get("projects", {}).items())
-(ROOT/"README.md").write_text(f'''<img src="assets/banner.svg" alt="{E(P["name"])}, {E(P["role"])}, {E(P["field"])}. A satellite orbits the Earth at night." width="100%">
-
-<img src="assets/about.svg" alt="{E(alt_a)}" width="100%">
+(ROOT/"README.md").write_text(f'''<img src="assets/scene.svg" alt="{E(alt_a)}" width="100%">
 
 <p>
   <img src="assets/skills.svg" alt="{E(alt_s)}" width="410">
   <img src="assets/path.svg" alt="{E(alt_p)}" width="410">
+{studies}
 </p>
 
 {projects}<p>
