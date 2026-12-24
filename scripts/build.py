@@ -1,5 +1,5 @@
 """Rebuild the README and its images from profile.json (macOS: text is outlined with CoreText)."""
-import json, math, random, subprocess
+import hashlib, json, math, random, subprocess
 from html import escape
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
@@ -308,7 +308,9 @@ while True:
     if res.returncode: raise SystemExit(res.stderr)
     cache.update(zip(keys, map(tuple, json.loads(res.stdout))))
 for old in (ROOT/"assets").glob("*.svg"): old.unlink()
-for n, s in files.items(): (ROOT/"assets"/f"{n}.svg").write_text(s)
+# the name changes with the content, so browsers never show an old copy
+named = {n: f"{n}.{hashlib.sha256(s.encode()).hexdigest()[:8]}.svg" for n, s in files.items()}
+for n, s in files.items(): (ROOT/"assets"/named[n]).write_text(s)
 
 E = lambda s: escape(s, quote=True)
 alt_s = "Skills. " + ". ".join(f'{k}: {", ".join(v)}' for k, v in P["skills"])
@@ -316,7 +318,7 @@ alt_p = "Path. " + ". ".join(f"{a}: {t}, {d}" for a, t, d in P["path"])
 studies = "\n".join(f'  <img src="assets/{slug(i)}.svg" alt="{E(alt_study(i))}" width="410">' for i in P.get("studies", []))
 links = "\n".join(f'  <a href="{E(u)}"><img src="assets/contact-{t.lower()}.svg" alt="{E(t)}" width="270"></a>' for t, u in P["contacts"])
 projects = "".join(f"### {group}\n\n" + "\n".join((f"- **[{t}]({u})**: {d}" if u else f"- **{t}**: {d}") for t, u, d in items) + "\n\n" for group, items in P.get("projects", {}).items())
-(ROOT/"README.md").write_text(f'''<img src="assets/scene.svg" alt="{E(alt_a)}" width="824">
+readme = f'''<img src="assets/scene.svg" alt="{E(alt_a)}" width="824">
 
 <img src="assets/work.svg" alt="{E(alt_w)}" width="824">
 
@@ -329,6 +331,8 @@ projects = "".join(f"### {group}\n\n" + "\n".join((f"- **[{t}]({u})**: {d}" if u
 {projects}<p>
 {links}
 </p>
-''')
+'''
+for n, name in named.items(): readme = readme.replace(f'src="assets/{n}.svg"', f'src="assets/{name}"')
+(ROOT/"README.md").write_text(readme)
 todo = json.dumps(P).count("TODO")
 print(f"Built {len(files)} images." + (f" {todo} TODO values left in profile.json: do not publish yet." if todo else " Ready to publish."))
