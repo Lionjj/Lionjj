@@ -64,6 +64,27 @@
       "Software Engineer since October 2026."
     ]
   ],
+  "work": [
+    "What I do at work",
+    "Software Engineer in Aerospace & Defense, across the whole software life cycle.",
+    [
+      [
+        "Documentation",
+        "model",
+        "Models and documents in Rhapsody."
+      ],
+      [
+        "C++ development",
+        "code",
+        "Writing the software code in C++."
+      ],
+      [
+        "Linux automation",
+        "shell",
+        "Scripts and automation on Red Hat Linux."
+      ]
+    ]
+  ],
   "skills": [
     [
       "Languages",
@@ -82,7 +103,7 @@
       "Systems",
       [
         "Linux",
-        "Computer architecture",
+        "Red Hat",
         "HDL"
       ]
     ],
@@ -95,7 +116,8 @@
         "MySQL",
         ".NET",
         "Laravel",
-        "Godot"
+        "Godot",
+        "Rhapsody"
       ]
     ]
   ],
@@ -223,9 +245,11 @@
         "Data structures",
         "Databases",
         "SQL",
-        "Computability"
+        "Computability",
+        "Evolutionary algorithms",
+        "Voronoi diagrams"
       ],
-      "Algorithms and Data Structures, Databases"
+      "Algorithms and Data Structures, Databases + thesis"
     ],
     [
       "AI + Interaction",
@@ -233,10 +257,12 @@
       [
         "Machine learning",
         "Model evaluation",
-        "Human-computer interaction",
+        "Prompt engineering",
+        "AI agents",
+        "Agent orchestration",
         "Usability"
       ],
-      "Intelligent Systems, Human-Computer Interaction"
+      "Intelligent Systems, HCI + hands-on work"
     ]
   ]
 }

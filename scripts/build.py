@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 P = json.loads((ROOT / "profile.json").read_text())
 BG, LINE, ORG, VIO, AQUA, TXT, SOFT = "#0a1224", "#2a3b66", "#ffa24a", "#a78bff", "#5be3e6", "#eef3ff", "#93a3c7"
 cache, wanted = {}, []
+alt_w = f'{P["work"][0]}. {P["work"][1]} ' + " ".join(f"{t}: {d}" for t, _, d in P["work"][2])
 alt_study = lambda i: f"{i[0]}: {', '.join(i[2])}. From: {i[3]}"
 slug = lambda i: "study-" + "".join(c if c.isalnum() else "-" for c in i[0].lower()).replace("---", "-")
 alt_a = f'{P["name"]}, {P["role"]}, {P["field"]}. ' + " ".join(f"{t.capitalize()}: {h}. " + (d if isinstance(d, str) else " ".join(f"{k}: {v}" for k, v in d)) for t, h, d in P["journey"])
@@ -161,7 +162,43 @@ def scene():
                  + f'<g {on}><circle cx="{x:g}" cy="{ny}" r="15" fill="none" stroke="{ORG}" stroke-width="2" opacity=".6"/><circle cx="{x:g}" cy="{ny}" r="8" fill="{ORG}"/>' + T(x, ny+38, tag, 19, ORG, "DemiBold", "middle") + "</g>")
     return svg(W, H, alt_a, b + ["</g>"], css)
 
-def frame(h, title, col): return [R(1.5, 1.5, 587, h-3, BG, f'rx="10" stroke="{col}" stroke-width="3"'), T(30, 52, title, 30, col, "Bold")]
+def frame(h, title, col): return [R(1.5, 1.5, 587, h-3, BG, f'rx="18" stroke="{LINE}" stroke-width="3"'), T(30, 52, title, 30, col, "Bold")]
+def side(s, right):
+    """Transparent margin on the inner side and below, so a pair is as wide as the scene and every gap is the same."""
+    w, h = map(int, s.split('viewBox="0 0 ')[1].split('"')[0].split())
+    return s.replace(f'viewBox="0 0 {w} {h}" width="{w}" height="{h}"', f'viewBox="{-8 if right else 0} 0 {w+8} {h+12}" width="{w+8}" height="{h+12}"', 1)
+def work():
+    """What the job is about: three stations in a row, each with a small animated picture."""
+    title, intro, steps = P["work"]; W, cw, gap, top = 900, 256, 36, 122; b, loop = [], 9
+    texts = [wrap(d, 23, "Medium", cw) for _, _, d in steps]; H = top + 160 + 48 + max(map(len, texts))*31 + 24
+    b += [R(1.5, 1.5, W-3, H-3, BG, f'rx="18" stroke="{LINE}" stroke-width="3"'), T(30, 56, title, 34, ORG, "Bold"), T(30, 94, intro, 23, SOFT)]
+    late = lambda k: f'style="animation-delay:{k*.45:.2f}s"'
+    def model():
+        box = lambda x, y, k: f'<g class="in" {late(k)}>' + R(x, y, 74, 46, "#14213f", f'rx="5" stroke="{VIO}" stroke-width="2.5"') + f'<path d="M{x} {y+16}H{x+74}" stroke="{VIO}" stroke-width="2.5"/><path d="M{x+10} {y+26}h38M{x+10} {y+36}h26" stroke="{SOFT}" stroke-width="3" stroke-linecap="round"/></g>'
+        sheet = f'<g class="in" {late(6)}><path d="M178 34H218L234 50V126H178Z" fill="{TXT}"/><path d="M218 34V50H234Z" fill="{SOFT}"/><path d="M188 64h34M188 76h34M188 88h24M188 100h34M188 112h18" stroke="#5a6c9c" stroke-width="4" stroke-linecap="round"/></g>'
+        return f'<path class="in" {late(1)} d="M59 64V82M59 82H40V96M59 82H122V96" fill="none" stroke="{SOFT}" stroke-width="2.5"/>' + box(22, 18, 0) + box(12, 96, 2) + box(92, 96, 3) + f'<path class="in" {late(5)} d="M104 42H164M154 33L165 42L154 51" fill="none" stroke="{ORG}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' + sheet
+    def code():
+        rows = [[(0, 62, VIO), (70, 70, ORG)], [(0, 36, AQUA), (44, 58, TXT)], [(22, 48, VIO), (78, 84, TXT)], [(22, 96, AQUA), (126, 40, ORG)], [(22, 58, VIO), (88, 30, TXT)], [(0, 12, TXT)]]
+        out, k = [], 0
+        for r, row in enumerate(rows):
+            y = 32 + r*20; out.append(R(16, y-3, 9, 6, LINE, 'rx="3"'))
+            for x, w, c in row: out.append(R(40+x, y-4, w, 8, c, f'rx="4" class="type" {late(k*.7)}')); k += 1
+        return "".join(out) + f'<rect class="blink" x="60" y="122" width="10" height="18" fill="{ORG}"/>' + f'<g transform="translate(212 122)"><circle r="25" fill="#14213f" stroke="{AQUA}" stroke-width="2.5"/>' + T(0, 7, "C++", 20, TXT, "Bold", "middle") + "</g>"
+    def shell():
+        tick = lambda y, w, k: f'<g class="in" {late(k)}><path d="M18 {y}l6 6l11 -12" fill="none" stroke="{AQUA}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>' + R(48, y-4, w, 8, SOFT, 'rx="4"') + "</g>"
+        return (R(0, 0, cw, 28, "#14213f") + "".join(f'<circle cx="{18+i*18}" cy="14" r="5" fill="{c}"/>' for i, c in enumerate((ORG, VIO, AQUA))) + T(18, 58, "$", 22, ORG, "Bold") + f'<g class="in" {late(1)}>' + T(38, 58, "./automate.sh", 21, TXT, "DemiBold") + "</g>"
+                + tick(80, 120, 3) + tick(102, 164, 4.5) + tick(124, 92, 6) + R(18, 142, cw-36, 6, LINE, 'rx="3"') + R(18, 142, cw-36, 6, AQUA, f'rx="3" class="load"'))
+    draw = dict(model=model, code=code, shell=shell)
+    for i, ((name, kind, _), lines) in enumerate(zip(steps, texts)):
+        x = 30 + i*(cw+gap+0); col = (VIO, AQUA, ORG)[i % 3]
+        b.append(f'<g transform="translate({x} {top})"><clipPath id="w{i}"><rect width="{cw}" height="160" rx="12"/></clipPath><g clip-path="url(#w{i})">{R(0, 0, cw, 160, "#0f1a33")}{draw[kind]()}</g>' + R(0, 0, cw, 160, "none", f'rx="12" stroke="{LINE}" stroke-width="2"') + "</g>"
+                 + T(x, top+200, name, 27, col, "Bold") + "".join(T(x, top+236+k*31, l, 23, TXT) for k, l in enumerate(lines)))
+        if i: b.append(f'<path d="M{x-gap+8} {top+80}h14M{x-gap+18} {top+72}l9 8l-9 8" fill="none" stroke="{SOFT}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
+    css = (f"@keyframes in{{0%{{opacity:0}}5%,88%{{opacity:1}}94%,100%{{opacity:0}}}}.in{{animation:in {loop}s linear infinite backwards}}"
+           f"@keyframes type{{0%{{transform:scaleX(0);opacity:1}}5%,88%{{transform:none;opacity:1}}94%,100%{{transform:none;opacity:0}}}}.type{{transform-box:fill-box;transform-origin:left;animation:type {loop}s linear infinite backwards}}"
+           f"@keyframes load{{0%,10%{{transform:scaleX(0)}}50%{{transform:scaleX(.6)}}80%,100%{{transform:none}}}}.load{{transform-box:fill-box;transform-origin:left;animation:load {loop}s ease-in-out infinite}}"
+           "@keyframes blink{50%{opacity:0}}.blink{animation:blink 1s steps(1) infinite}")
+    return svg(W, H, alt_w, b, css)
 def skills(h):
     """Telemetry panel: a signal reaches the skills one by one, a trace runs along the bottom."""
     b, y, n = [], 108, 0
@@ -231,16 +268,26 @@ def icon(kind):
     pts = [(-22, -12), (-22, 12), (0, -20), (0, 0), (0, 20), (22, 0)]
     return wire("".join(f"M{a} {b}L{c} {e}" for a, b in pts[:2] for c, e in pts[2:5]) + "".join(f"M{c} {e}L22 0" for c, e in pts[2:5])) + "".join(dot(x, y, k) for (x, y), k in zip(pts, (0, 0, 1, 1, 1, 2)))
 
+def rows(topics):
+    n, x = 1, 30
+    for s in topics:
+        w = width(s, 21) + 30
+        if x + w > 562 and x > 30: x = 30; n += 1
+        x += w + 10
+    return n
 def study(k, item):
     """One subject: topics as chips that light up in turn, and the courses they come from."""
-    title, kind, topics, course = item; col = [AQUA, VIO, ORG][k % 3]; h = 232
+    title, kind, topics, course = item; col = [AQUA, VIO, ORG][k % 3]
+    pair = P["studies"][k//2*2:k//2*2+2]; h = 132 + 50*max(rows(i[2]) for i in pair)
     b, x, y = frame(h, title, col), 30, 106; loop = max(5, len(topics)*.6 + 2)
     for n, s in enumerate(topics):
         w = width(s, 21) + 30
         if x + w > 562 and x > 30: x = 30; y += 50
         b.append(R(x, y-28, w, 41, "#14213f", f'rx="20.500" stroke="{LINE}" stroke-width="1.5"') + R(x, y-28, w, 41, "#1c5566", f'rx="20.500" stroke="{AQUA}" stroke-width="2.5" class="hit" style="animation-delay:{n*.6:.1f}s"')
                  + T(x+w/2, y, s, 21, TXT, "Medium", "middle")); x += w + 10
-    b.append(T(30, h-24, "Course" + ("s" if ", " in course else "") + ": " + course, 18, SOFT) + f'<g transform="translate(536 46)">{icon(kind)}</g>')
+    note = "Course" + ("s" if ", " in course else "") + ": " + course
+    if not wanted and width(note, 18) > 535: raise SystemExit(f"Too long for its panel: {note}")
+    b.append(T(30, h-24, note, 18, SOFT) + f'<g transform="translate(536 46)"><g transform="scale(1.15)">{icon(kind)}</g></g>')
     css = (f"@keyframes hit{{0%{{opacity:0}}4%{{opacity:1}}26%,100%{{opacity:0}}}}.hit{{opacity:0;animation:hit {loop:.1f}s linear infinite}}"
            "@keyframes on{0%{opacity:0}8%,30%{opacity:1}55%,100%{opacity:0}}.on{opacity:0;animation:on 3.2s linear infinite}")
     return svg(590, h, alt_study(item), b, css)
@@ -248,7 +295,7 @@ def button(t): return svg(390, 64, t, [R(1.5, 1.5, 387, 61, BG, f'rx="10" stroke
 
 def render():
     h = max(skills(300)[0], path(300)[0])
-    return {"scene": scene(), "skills": skills(h)[1], "path": path(h)[1], **{slug(i): study(k, i) for k, i in enumerate(P.get("studies", []))}, **{f"contact-{t.lower()}": button(t) for t, _ in P["contacts"]}}
+    return {"scene": scene(), "work": work(), "skills": side(skills(h)[1], 0), "path": side(path(h)[1], 1), **{slug(i): side(study(k, i), k % 2) for k, i in enumerate(P.get("studies", []))}, **{f"contact-{t.lower()}": button(t) for t, _ in P["contacts"]}}
 while True:
     wanted.clear(); files = render()
     if not wanted: break
@@ -265,7 +312,9 @@ alt_p = "Path. " + ". ".join(f"{a}: {t}, {d}" for a, t, d in P["path"])
 studies = "\n".join(f'  <img src="assets/{slug(i)}.svg" alt="{E(alt_study(i))}" width="410">' for i in P.get("studies", []))
 links = "\n".join(f'  <a href="{E(u)}"><img src="assets/contact-{t.lower()}.svg" alt="{E(t)}" width="270"></a>' for t, u in P["contacts"])
 projects = "".join(f"### {group}\n\n" + "\n".join((f"- **[{t}]({u})**: {d}" if u else f"- **{t}**: {d}") for t, u, d in items) + "\n\n" for group, items in P.get("projects", {}).items())
-(ROOT/"README.md").write_text(f'''<img src="assets/scene.svg" alt="{E(alt_a)}" width="100%">
+(ROOT/"README.md").write_text(f'''<img src="assets/scene.svg" alt="{E(alt_a)}" width="824">
+
+<img src="assets/work.svg" alt="{E(alt_w)}" width="824">
 
 <p>
   <img src="assets/skills.svg" alt="{E(alt_s)}" width="410">
