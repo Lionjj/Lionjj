@@ -17,6 +17,7 @@
 
 - **[Weather](https://github.com/Lionjj/Weather)**: Command-line app for live forecasts in C++20, built with CMake, libcurl and nlohmann/json.
 - **[A Bug Fix](https://github.com/Lionjj/A-bug-fix)**: 2D action platformer set inside an operating system, where you play a software process. It has combos, parries, enemy state machines and a boss fight, on maps created by my own procedural generation system. Made in Godot.
+- **[FoundryVTT-EE](https://github.com/Lionjj/FoundryVTT-EE)**: Accessible, guided interface for D&D 5e in Foundry Virtual Tabletop, made as a collection of modules. It has per-player zoom and high contrast, a simplified character sheet, a screen for the game master, a map screen for in-person play and a group diary. Built in JavaScript.
 
 ### University projects
 
